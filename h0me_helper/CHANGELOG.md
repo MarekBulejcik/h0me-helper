@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.8
+- The soundbar's volume can be set (`media_player.volume_set`, at most 70 %). New default device: `media_player.bedroom`
+  (the Bose in My room; the TV sends its sound there, so the TV itself has no volume to show).
+- Up to 90 actions a minute (was 30: a burst of volume taps used them up and every action was refused for a minute).
+
 ## 0.9.7
 - The TV's volume can go up and down (`media_player.volume_up` / `volume_down`), like its remote.
 - The TV's apps can be opened (`script.my_room_tv_open_app`, only a fixed list of apps). New default device:

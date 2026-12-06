@@ -22,8 +22,8 @@ const SAFE = {
     turn_off: {},
   },
   switch: { turn_on: {}, turn_off: {} },
-  // the TV: on / off, play / pause, volume up / down (no apps)
-  media_player: { turn_on: {}, turn_off: {}, media_play_pause: {}, volume_up: {}, volume_down: {} },
+  // the TV: on / off, play / pause, volume up / down (no apps); the soundbar: its volume, at most 70 %
+  media_player: { turn_on: {}, turn_off: {}, media_play_pause: {}, volume_up: {}, volume_down: {}, volume_set: { volume_level: num(0, 0.7) } },
   // the room's on / off settings (security mode, auto security, presence, manual override…)
   input_boolean: { turn_on: {}, turn_off: {} },
   // the room's control mode

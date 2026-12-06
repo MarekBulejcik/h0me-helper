@@ -50,7 +50,7 @@ if (!options) {
     if (cutOff()) return refuse("cut_off", "H0me is cut off");
     const t = Date.now();
     recent = recent.filter((at) => t - at < 60_000);
-    if (recent.length >= 30) return refuse("too_many", "too many in a minute");
+    if (recent.length >= 90) return refuse("too_many", "too many in a minute");
     recent.push(t);
 
     // what is done is what the phone signed, never H0me's own copy of it

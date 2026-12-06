@@ -1,6 +1,6 @@
 # Essentials helper, a Home Assistant app (add-on). Home Assistant builds it on the Pi from the Dockerfile.
 name: Essentials helper
-version: "0.9.7"
+version: "0.9.8"
 slug: h0me_helper
 description: Connects Home Assistant to your Essentials apps with one connection out. Nothing comes in.
 url: https://github.com/MarekBulejcik/h0me-helper
@@ -35,6 +35,7 @@ options:
     - switch.shelf_lights_outlet
     - switch.donut_light_outlet
     - media_player.my_room_mark_tv
+    - media_player.bedroom
     - script.my_room_tv_turn_on
     - sensor.tv_last_watched
     - script.my_room_tv_resume
