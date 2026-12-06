@@ -3,7 +3,7 @@
 ## 0.9.6
 - A changed Devices list really applies without a restart now (0.9.5 waited for a settings file Home Assistant
   only writes at start). The helper reads its own saved list every 10 s, which needs the lowest Supervisor
-  access ("hassio_api", this app's own info only). New default device: `script.my_room_tv_turn_on`.
+  access ("hassio_api", this app's own info only). New default devices: `script.my_room_tv_turn_on`, `sensor.tv_last_watched`, `script.my_room_tv_resume` (resume the last video).
 
 ## 0.9.5
 - A changed Devices list applies at once, no restart needed (the helper re-reads its settings when they're saved).
