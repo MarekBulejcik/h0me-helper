@@ -46,7 +46,7 @@ options:
     - sensor.marek_air_conditioner_humidity
     - binary_sensor.my_room_occupied
     - sensor.my_room_current_zone
-    - device_tracker.poco_f8_ultra
+    - device_tracker.h0me_phone_location
     - input_boolean.my_room_security_mode
     - input_boolean.my_room_auto_security_enabled
     - switch.my_room_privacy_mode
