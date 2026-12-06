@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.3
+- No more `device_tracker.see` (Home Assistant stops it in 2027.5). Where the phone is goes to
+  `input_text.h0me_phone_zone`, its battery to `input_number.h0me_phone_battery`; a template device
+  tracker in configuration.yaml (`device_tracker.h0me_phone_location`) shows them as a tracker.
+
 ## 0.9.2
 - **One camera picture** for the House phone app's camera pop-up: fetched once and sent, nothing streams.
   With a phone approved, only when that phone signs it right after a fingerprint.
