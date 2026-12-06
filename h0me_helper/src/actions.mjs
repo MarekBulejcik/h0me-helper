@@ -43,6 +43,24 @@ const SAFE = {
 };
 
 /**
+ * Actions on these need the phone's guard key (signed right after its fingerprint or PIN): anything that changes
+ * how the room is guarded, and the PC's power. The everyday key can't do them.
+ */
+export const GUARDED = new Set([
+  "input_boolean.my_room_security_mode",
+  "input_boolean.my_room_auto_security_enabled",
+  "switch.my_room_privacy_mode",
+  "select.my_room_day_night_mode",
+  "switch.shelf_lights_outlet",
+]);
+
+/**
+ * The kill switch: while it's on, the helper cuts H0me off (main.mjs). H0me may only switch it ON, with a
+ * phone's guard signature; only Home Assistant switches it off again. Never in the Devices list, never sent up.
+ */
+export const CUT_OFF = "input_boolean.h0me_cut_off";
+
+/**
  * Checks a call from H0me. Returns { domain, service, entityId, data } to pass to Home Assistant,
  * or { refused: "reason" }.
  */

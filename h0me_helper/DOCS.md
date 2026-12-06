@@ -13,6 +13,17 @@ connect in: no tunnel, no open ports, no domain.
   humidifier: on, off; scenes: on; AC: on, off, 16–30 °C; the room’s Set Scene script: only its five
   scene names). At most 30 a minute. Everything else is refused and shows in the Log tab.
 
+## Approving your phone (H0me keys)
+1. In the House app: Settings → This phone's key → Set up. It shows a code like `K7Q-4MP`.
+2. In Home Assistant open **H0me keys** in the sidebar (or this app's page → Open web UI).
+3. Approve the waiting phone with the **same code**. Decline anything else.
+
+From then on only that phone's signed orders are done. Remove a phone there if it's lost.
+
+## Kill switch
+Settings → Devices & services → Helpers → Create helper → Toggle, named **H0me cut off**
+(`input_boolean.h0me_cut_off`). On = H0me is cut off: the helper disconnects and ignores it.
+
 ## Settings (Configuration tab)
 | Setting | What to put in |
 |---|---|

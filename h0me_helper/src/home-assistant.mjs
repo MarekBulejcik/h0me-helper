@@ -13,8 +13,10 @@ export class HomeAssistant {
    * @param {{ haUrl: string, haToken: string, entities: string[] }} options
    * @param {{ onSnapshot: (states: object[]) => void, onState: (state: object) => void }} handlers
    */
-  constructor(options, handlers) {
+  constructor(options, handlers, extra = []) {
     this.options = options;
+    /** what is watched: the listed devices, plus the helper's own (the kill switch), which never leave the Pi */
+    this.watch = [...new Set([...options.entities, ...extra])];
     this.handlers = handlers;
     /** entity_id → { entity_id, state, attributes, last_changed } */
     this.states = new Map();
@@ -56,7 +58,7 @@ export class HomeAssistant {
         this.states.clear(); // the subscription's first message brings the whole picture again
         subscription = this.nextId++;
         // only the listed devices: Home Assistant sends nothing about the others
-        ws.send(JSON.stringify({ id: subscription, type: "subscribe_entities", entity_ids: this.options.entities }));
+        ws.send(JSON.stringify({ id: subscription, type: "subscribe_entities", entity_ids: this.watch }));
         timer = setInterval(() => {
           if (Date.now() - lastHeard > DEAD_AFTER) return ws.close();
           ws.send(JSON.stringify({ id: this.nextId++, type: "ping" }));
@@ -92,7 +94,7 @@ export class HomeAssistant {
    * them), "c" = changes (+ added or changed, - removed details), "r" = removed devices.
    */
   apply(event) {
-    const listed = (id) => this.options.entities.includes(id);
+    const listed = (id) => this.watch.includes(id);
     const changed = [];
     for (const [id, s] of Object.entries(event.a ?? {})) {
       if (!listed(id)) continue;

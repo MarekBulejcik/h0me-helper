@@ -2,12 +2,14 @@
 // H0me asks for, but only those on its own list (actions.mjs).
 // Home Assistant → (local) → this helper → (one connection out, encrypted) → H0me.
 import { readFileSync } from "node:fs";
-import { checkCall } from "./actions.mjs";
+import { checkCall, CUT_OFF, GUARDED } from "./actions.mjs";
 import { Camera } from "./camera.mjs";
 import { H0me } from "./h0me.mjs";
 import { HomeAssistant } from "./home-assistant.mjs";
+import { Keys } from "./keys.mjs";
 import { log, warn } from "./log.mjs";
 import { readOptions } from "./options.mjs";
+import { startPanel } from "./panel.mjs";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const { options, problems } = readOptions();
@@ -28,26 +30,52 @@ if (!options) {
     return { ...state, attributes };
   };
 
+  // the phones that may give orders (approved only on this helper's page in Home Assistant)
+  const keys = new Keys(() => h0me.send({ type: "keys", ...keys.summary() }));
+  // the kill switch (Home Assistant's input_boolean.h0me_cut_off): on = H0me is cut off
+  const cutOff = () => ha.states.get(CUT_OFF)?.state === "on";
+
   // at most 30 actions a minute, whatever H0me asks
   let recent = [];
-  const onCall = async (call) => {
-    // "not_allowed" tells H0me the helper's own list said no (so the page can say so)
-    const answer = (ok, reason) => h0me.send({ type: "result", id: call.id, ok, ...(reason ? { reason } : {}) });
+  const onCall = async (msg) => {
+    // the reason tells H0me why (so the phone can say so): "not_allowed" = the helper's own list said no,
+    // "not_signed" = a phone is approved, so only its signed orders count, "unknown_key" = a phone not approved here
+    const answer = (ok, reason) => h0me.send({ type: "result", id: msg.id, ok, ...(reason ? { reason } : {}) });
+    const refuse = (reason, why = reason) => {
+      warn(`Refused an action from H0me: ${why}`);
+      answer(false, reason);
+    };
+    if (cutOff()) return refuse("cut_off", "H0me is cut off");
     const t = Date.now();
     recent = recent.filter((at) => t - at < 60_000);
-    if (recent.length >= 30) {
-      warn("Refused an action from H0me: too many in a minute");
-      return answer(false, "too_many");
-    }
+    if (recent.length >= 30) return refuse("too_many", "too many in a minute");
     recent.push(t);
-    const checked = checkCall(call, options.entities);
-    if (checked.refused) {
-      warn(`Refused an action from H0me: ${checked.refused}`);
-      return answer(false, "not_allowed");
+
+    // what is done is what the phone signed, never H0me's own copy of it
+    let call = msg;
+    let signer = null;
+    if (keys.enforced) {
+      if (!msg.signed) return refuse("not_signed", "not signed by an approved phone");
+      const signed = keys.check(msg.signed);
+      if (signed.refused) return refuse(signed.refused, `signature: ${signed.refused}`);
+      call = signed.call;
+      signer = signed;
+      if ((GUARDED.has(call.entity_id) || call.entity_id === CUT_OFF) && signed.kind !== "guard") {
+        return refuse("fingerprint_required", `${call.entity_id} needs the phone's fingerprint key`);
+      }
     }
+    // the kill switch: a phone may switch it on (never off)
+    if (call.entity_id === CUT_OFF) {
+      if (!signer || call.action !== "turn_on") return refuse("not_allowed", "only an approved phone may cut H0me off");
+      const ok = await ha.call({ domain: "input_boolean", service: "turn_on", entityId: CUT_OFF, data: {} });
+      log(`Cut off by ${signer.phone}: ${ok ? "done" : "failed"}`);
+      return answer(ok);
+    }
+    const checked = checkCall(call, options.entities);
+    if (checked.refused) return refuse("not_allowed", checked.refused);
     const ok = await ha.call(checked);
     const details = Object.keys(checked.data).length ? ` ${JSON.stringify(checked.data)}` : "";
-    log(`${checked.domain}.${checked.service} ${checked.entityId}${details}: ${ok ? "done" : "failed"}`);
+    log(`${checked.domain}.${checked.service} ${checked.entityId}${details}${signer ? ` (${signer.phone})` : ""}: ${ok ? "done" : "failed"}`);
     answer(ok);
   };
 
@@ -56,24 +84,64 @@ if (!options) {
 
   const h0me = new H0me(options, {
     version,
-    onConnected: () => h0me.send({ type: "snapshot", states: ha.snapshot().filter(listed).map(clean) }),
+    onConnected: () => {
+      h0me.send({ type: "snapshot", states: ha.snapshot().filter(listed).map(clean) });
+      h0me.send({ type: "keys", ...keys.summary() });
+    },
     onCall,
-    onCamera: (msg) => (msg.on === true ? camera.want(msg.entity_id) : camera.stop()),
+    onKey: (msg) => keys.offer(msg),
+    onCamera: (msg) => {
+      if (msg.on !== true) return camera.stop();
+      if (cutOff()) return;
+      // once a phone is approved, the picture too only for that phone's guard key ("view" the listed camera)
+      if (keys.enforced) {
+        const signed = keys.check(msg.signed);
+        if (signed.refused || signed.kind !== "guard" || signed.call.action !== "view") return warn("Refused the camera: not asked by an approved phone");
+        return camera.want(signed.call.entity_id);
+      }
+      camera.want(msg.entity_id);
+    },
     onClosed: () => camera.stop(),
   });
-  const ha = new HomeAssistant(options, {
-    onSnapshot: (states) => h0me.send({ type: "snapshot", states: states.filter(listed).map(clean) }),
-    onState: (state) => listed(state) && h0me.send({ type: "state", state: clean(state) }),
-  });
+  // the kill switch decides whether H0me is connected at all
+  let started = false;
+  const follow = () => {
+    if (cutOff()) {
+      if (!h0me.paused) warn("H0me is cut off (Home Assistant: H0me cut off). Nothing goes to or comes from H0me until it's off.");
+      camera.stop();
+      h0me.pause();
+    } else if (h0me.paused) {
+      log("H0me cut off switched off: connecting again");
+      h0me.resume();
+    } else if (!started) h0me.start();
+    started = true;
+  };
+  const ha = new HomeAssistant(
+    options,
+    {
+      onSnapshot: (states) => {
+        follow();
+        h0me.send({ type: "snapshot", states: states.filter(listed).map(clean) });
+      },
+      onState: (state) => {
+        if (state.entity_id === CUT_OFF) follow();
+        if (listed(state)) h0me.send({ type: "state", state: clean(state) });
+      },
+    },
+    [CUT_OFF],
+  );
 
   ha.start();
-  h0me.start();
+  // H0me only once Home Assistant has said whether it's cut off (or after 20 s without Home Assistant)
+  setTimeout(() => started || follow(), 20_000);
+  const panel = startPanel({ keys, status: () => ({ cutOff: cutOff(), connected: h0me.connected }) });
 
   const stop = () => {
     log("Stopping");
     camera.stop();
     ha.stop();
     h0me.stop();
+    panel.close();
     setTimeout(() => process.exit(0), 500);
   };
   process.on("SIGTERM", stop);

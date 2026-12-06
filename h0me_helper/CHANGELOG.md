@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0
+- **Phone-signed orders.** The House app signs every order with a key kept on the phone. Approve the
+  phone once on the new **H0me keys** page (Home Assistant sidebar; admins only): the code there must
+  match the one in the House app. From then on the helper does only orders signed by an approved
+  phone; anything else (Claude, the website, a hacked H0me) is refused. H0me can't approve or remove
+  phones. Security, camera privacy and picture mode, and the PC's power need the phone's fingerprint
+  key. Each signed order works once and only within a minute.
+- **Kill switch.** Make a toggle helper named "H0me cut off" (`input_boolean.h0me_cut_off`). While
+  it's on, the helper disconnects from H0me and does nothing for it. The House app can switch it on
+  (with the fingerprint); only Home Assistant switches it off.
+- Once a phone is approved, the camera's picture is sent only when that phone asks.
+
 ## 0.7.0
 - Camera live view: while someone has House's camera open, H0me asks every few seconds and the
   helper sends snapshots (about three a second) of a camera in its "Devices" list. It stops 20 s

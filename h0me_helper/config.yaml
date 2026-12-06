@@ -1,6 +1,6 @@
 # H0me helper, a Home Assistant app (add-on). Home Assistant builds it on the Pi from the Dockerfile.
 name: H0me helper
-version: "0.7.0"
+version: "0.8.0"
 slug: h0me_helper
 description: Connects Home Assistant to H0me with one connection out. Nothing comes in.
 url: https://github.com/MarekBulejcik/h0me-helper
@@ -11,6 +11,12 @@ startup: application
 boot: auto
 # No ports, no host network, no Supervisor or Home Assistant admin access: it talks to Home
 # Assistant only with the limited user's token you give it below.
+# Its one page ("H0me keys", where phones are approved) is shown only inside Home Assistant, to admins.
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:key-chain-variant
+panel_title: H0me keys
+panel_admin: true
 options:
   h0me_url: "wss://h0me.homestudio.workers.dev/api/house/public/helper"
   h0me_secret: ""

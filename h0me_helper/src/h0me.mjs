@@ -7,7 +7,7 @@ const DEAD_AFTER = 60_000;
 export class H0me {
   /**
    * @param {{ h0meUrl: string, secret: string }} options
-   * @param {{ version: string, onConnected: () => void, onCall: (call: object) => void, onCamera: (msg: object) => void, onClosed: () => void }} handlers
+   * @param {{ version: string, onConnected: () => void, onCall: (call: object) => void, onCamera: (msg: object) => void, onKey: (msg: object) => void, onClosed: () => void }} handlers
    */
   constructor(options, handlers) {
     this.options = options;
@@ -22,7 +22,7 @@ export class H0me {
   }
 
   start() {
-    if (this.stopped) return;
+    if (this.stopped || this.paused || this.ws?.readyState === WebSocket.OPEN || this.ws?.readyState === WebSocket.CONNECTING) return;
     const ws = new WebSocket(this.options.h0meUrl, { headers: { Authorization: `Bearer ${this.options.secret}` } });
     this.ws = ws;
     let lastPong = Date.now();
@@ -57,6 +57,8 @@ export class H0me {
       }
       if (msg?.type === "call" && typeof msg.id === "string") this.handlers.onCall(msg);
       else if (msg?.type === "camera") this.handlers.onCamera(msg);
+      // a phone asking to be approved: it only waits here until the owner approves it on the Pi (keys.mjs)
+      else if (msg?.type === "key") this.handlers.onKey(msg);
     };
 
     ws.onclose = (event) => {
@@ -72,6 +74,7 @@ export class H0me {
       } else {
         log(`H0me connection closed (${event.code}${event.reason ? `: ${event.reason}` : ""})`);
       }
+      if (this.paused) return;
       setTimeout(() => this.start(), this.retry);
       this.retry = Math.min(this.retry * 2, 60_000);
     };
@@ -87,6 +90,21 @@ export class H0me {
     if (!this.connected) return false;
     this.ws.send(data);
     return true;
+  }
+
+  /** The kill switch went on: say so, close, and stay away until resume(). */
+  pause() {
+    if (this.paused) return;
+    this.paused = true;
+    this.send({ type: "cut_off" });
+    this.ws?.close(1000, "Cut off in Home Assistant");
+  }
+
+  resume() {
+    if (!this.paused) return;
+    this.paused = false;
+    this.retry = 2000;
+    this.start();
   }
 
   stop() {
