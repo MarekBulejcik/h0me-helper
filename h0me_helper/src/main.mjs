@@ -9,7 +9,7 @@ import { H0me } from "./h0me.mjs";
 import { HomeAssistant } from "./home-assistant.mjs";
 import { Keys } from "./keys.mjs";
 import { log, warn } from "./log.mjs";
-import { CHARGER, Phone, readReport, WIFI } from "./phone.mjs";
+import { CHARGER, Phone, readReport, WIFI, ZONE, BATTERY } from "./phone.mjs";
 import { readOptions, savedEntities } from "./options.mjs";
 import { startPanel } from "./panel.mjs";
 
@@ -173,6 +173,9 @@ if (!options) {
     } else if (!started) h0me.start();
     started = true;
   };
+  // always watched besides Devices: the kill switch and everything a phone report writes (zone and battery were
+  // missing until 0.9.10, so home / away never reached Home Assistant)
+  const PHONE_WATCH = [CUT_OFF, WIFI, CHARGER, ZONE, BATTERY];
   const ha = new HomeAssistant(
     options,
     {
@@ -185,7 +188,7 @@ if (!options) {
         if (listed(state)) h0me.send({ type: "state", state: clean(state) });
       },
     },
-    [CUT_OFF, WIFI, CHARGER],
+    PHONE_WATCH,
   );
   phone = new Phone(ha);
 
@@ -199,7 +202,7 @@ if (!options) {
     const fresh = await savedEntities();
     if (!fresh || fresh.join(",") === options.entities.join(",")) return;
     options.entities.splice(0, options.entities.length, ...fresh);
-    ha.watch = [...new Set([...options.entities, CUT_OFF, WIFI, CHARGER])];
+    ha.watch = [...new Set([...options.entities, ...PHONE_WATCH])];
     log(`Devices changed: ${options.entities.join(", ")}`);
     ha.ws?.close();
   }, 10_000);

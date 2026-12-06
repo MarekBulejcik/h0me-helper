@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.10
+- Fix: the phone's home / away (`input_text.h0me_phone_zone`) and battery are written again. They were never
+  watched, so every report said "isn't in Home Assistant; skipped" and security never armed from the House app.
+
 ## 0.9.9
 - The TV's home screen can be opened (House's small Home button: `com.cleanhome.tv` in the open-app list; Home Assistant
   presses the TV's Home key).
