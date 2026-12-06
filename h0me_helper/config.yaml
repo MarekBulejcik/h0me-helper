@@ -1,6 +1,6 @@
 # Essentials helper, a Home Assistant app (add-on). Home Assistant builds it on the Pi from the Dockerfile.
 name: Essentials helper
-version: "0.9.8"
+version: "0.9.9"
 slug: h0me_helper
 description: Connects Home Assistant to your Essentials apps with one connection out. Nothing comes in.
 url: https://github.com/MarekBulejcik/h0me-helper

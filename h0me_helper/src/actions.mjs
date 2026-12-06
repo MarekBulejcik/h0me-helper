@@ -41,7 +41,7 @@ const SAFE = {
       scene_name: oneOf("Off", "Normal", "Mood", "Sleep", "Night Path"),
       duration: oneOf("00:30:00", "01:00:00", "02:00:00", "04:00:00"),
       // the TV app to open (script.my_room_tv_open_app)
-      app: oneOf("com.netflix.ninja", "com.google.android.youtube.tv", "com.crunchyroll.crunchyroid", "com.disney.disneyplus", "com.amazon.amazonvideo.livingroom", "com.spotify.tv.android", "org.videolan.vlc", "com.google.android.youtube.tvmusic", "com.wbd.stream", "com.apple.atve.androidtv.appletv"),
+      app: oneOf("com.netflix.ninja", "com.google.android.youtube.tv", "com.crunchyroll.crunchyroid", "com.disney.disneyplus", "com.amazon.amazonvideo.livingroom", "com.spotify.tv.android", "org.videolan.vlc", "com.google.android.youtube.tvmusic", "com.wbd.stream", "com.apple.atve.androidtv.appletv", "com.cleanhome.tv"),
     },
   },
 };

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.9
+- The TV's home screen can be opened (House's small Home button: `com.cleanhome.tv` in the open-app list; Home Assistant
+  presses the TV's Home key).
+
 ## 0.9.8
 - The soundbar's volume can be set (`media_player.volume_set`, at most 70 %). New default device: `media_player.bedroom`
   (the Bose in My room; the TV sends its sound there, so the TV itself has no volume to show).
