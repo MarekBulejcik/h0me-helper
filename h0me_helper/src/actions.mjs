@@ -22,8 +22,8 @@ const SAFE = {
     turn_off: {},
   },
   switch: { turn_on: {}, turn_off: {} },
-  // the TV: on / off only (no apps, no volume)
-  media_player: { turn_on: {}, turn_off: {} },
+  // the TV: on / off and play / pause (no apps, no volume)
+  media_player: { turn_on: {}, turn_off: {}, media_play_pause: {} },
   // the room's on / off settings (security mode, auto security, presence, manual override…)
   input_boolean: { turn_on: {}, turn_off: {} },
   // the room's control mode

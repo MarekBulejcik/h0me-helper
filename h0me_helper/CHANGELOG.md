@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.4
+- The TV can be paused and resumed (`media_player.media_play_pause`). New default devices:
+  `sensor.tv_playback` (what the TV plays) and `input_boolean.tv_lights_follow_video` (the TV dimming switch).
+- Shown as "Essentials helper" (the keys page: "Essentials keys"). Same app underneath: settings, approved
+  phones and keys stay.
+
 ## 0.9.3
 - No more `device_tracker.see` (Home Assistant stops it in 2027.5). Where the phone is goes to
   `input_text.h0me_phone_zone`, its battery to `input_number.h0me_phone_battery`; a template device

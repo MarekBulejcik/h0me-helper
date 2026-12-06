@@ -1,4 +1,4 @@
-# H0me helper
+# Essentials helper
 
 A Home Assistant app (add-on) that connects a Home Assistant to H0me, a private hub, with one
 outgoing connection. Home Assistant itself is never exposed to the internet.
@@ -12,7 +12,7 @@ outgoing connection. Home Assistant itself is never exposed to the internet.
 - `repository.yaml`: makes this repository an app store for Home Assistant.
 
 Install: Home Assistant → Settings → Apps → App store → ⋮ → Repositories → add
-`https://github.com/MarekBulejcik/h0me-helper` → "H0me helper" → Install.
+`https://github.com/MarekBulejcik/h0me-helper` → "Essentials helper" → Install.
 
 No secrets live in this repository. The secret and the token are typed into the app's
 Configuration tab in Home Assistant.

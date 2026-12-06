@@ -1,4 +1,4 @@
-// The helper's own page inside Home Assistant ("H0me keys" in the sidebar). Home Assistant shows it
+// The helper's own page inside Home Assistant ("Essentials keys" in the sidebar). Home Assistant shows it
 // through ingress: only signed-in Home Assistant admins reach it, and only from Home Assistant's
 // ingress address. Here, and only here, a phone is approved. H0me has no way to reach this page.
 import { createServer } from "node:http";
@@ -20,7 +20,7 @@ function page({ keys, cutOff, connected, piCode }) {
   const button = (action, code, label, kind = "") =>
     `<form method="post" action="${action}"><input type="hidden" name="code" value="${esc(code)}"><button class="${kind}">${label}</button></form>`;
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>H0me keys</title><style>
+<title>Essentials keys</title><style>
 :root{color-scheme:dark;font:15px/1.45 system-ui,sans-serif;background:#111113;color:#e4e4e7}
 body{max-width:640px;margin:0 auto;padding:24px 16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;color:#a1a1aa;margin:28px 0 8px;font-weight:600}
 p{color:#a1a1aa;margin:0 0 12px}ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -31,7 +31,7 @@ button.go{background:#e4e4e7;color:#111113}button.bad{background:#3f1d1d;color:#
 .state{display:inline-block;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;background:#1c1c1f;border:1px solid #27272a}
 .off{color:#fca5a5;border-color:#7f1d1d}.on{color:#86efac}
 </style></head><body>
-<h1>H0me keys</h1>
+<h1>Essentials keys</h1>
 <p>Phones listed here may control the room through H0me. Approve a phone only if its code matches the one in the House app.</p>
 <span class="state ${cutOff ? "off" : connected ? "on" : ""}">${
     cutOff ? "H0me cut off (switch it back in Home Assistant: H0me cut off)" : connected ? "Connected to H0me" : "Not connected to H0me"
@@ -81,6 +81,6 @@ export function startPanel({ keys, status }) {
       res.writeHead(303, { location: "./" }).end();
     });
   });
-  server.listen(PORT, () => log(`Keys page ready (Home Assistant sidebar: H0me keys)`));
+  server.listen(PORT, () => log(`Keys page ready (Home Assistant sidebar: Essentials keys)`));
   return server;
 }

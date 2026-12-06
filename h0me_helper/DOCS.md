@@ -1,4 +1,4 @@
-# H0me helper
+# Essentials helper
 
 Connects this Home Assistant to H0me with **one connection out**. Nothing on the internet can
 connect in: no tunnel, no open ports, no domain.
@@ -13,9 +13,9 @@ connect in: no tunnel, no open ports, no domain.
   humidifier: on, off; scenes: on; AC: on, off, 16–30 °C; the room’s Set Scene script: only its five
   scene names). At most 30 a minute. Everything else is refused and shows in the Log tab.
 
-## Approving your phone (H0me keys)
+## Approving your phone (Essentials keys)
 1. In the House app: Settings → This phone's key → Set up. It shows a code like `K7Q-4MP`.
-2. In Home Assistant open **H0me keys** in the sidebar (or this app's page → Open web UI).
+2. In Home Assistant open **Essentials keys** in the sidebar (or this app's page → Open web UI).
 3. Approve the waiting phone with the **same code**. Decline anything else.
 
 From then on only that phone's signed orders are done. Remove a phone there if it's lost.
@@ -28,7 +28,7 @@ Settings → Devices & services → Helpers → Create helper → Toggle, named 
 
 The House app can tell Home Assistant where the phone is, instead of the Home Assistant phone app.
 In the House app: Settings → Location, follow the steps, and tap **Matches** only when the **Pi code**
-there is the same as on the H0me keys page. The helper then keeps these up to date:
+there is the same as on the Essentials keys page. The helper then keeps these up to date:
 
 - `device_tracker.h0me_phone`: `home`, `not_home` or the name of a place made in the app;
 - `input_text.h0me_phone_wifi`: the Wi-Fi's name, or `<not connected>`;

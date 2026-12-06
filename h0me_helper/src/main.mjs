@@ -1,4 +1,4 @@
-// H0me helper: passes the listed Home Assistant devices' states up to H0me, and does the actions
+// Essentials helper: passes the listed Home Assistant devices' states up to H0me, and does the actions
 // H0me asks for, but only those on its own list (actions.mjs).
 // Home Assistant → (local) → this helper → (one connection out, encrypted) → H0me.
 import { readFileSync } from "node:fs";
@@ -21,7 +21,7 @@ if (!options) {
   // wait a little so Home Assistant doesn't restart it in a fast loop
   setTimeout(() => process.exit(1), 30_000);
 } else {
-  log(`H0me helper ${version}. Devices: ${options.entities.join(", ")}`);
+  log(`Essentials helper ${version}. Devices: ${options.entities.join(", ")}`);
 
   // the helper's own check: only listed devices ever leave the house, whatever Home Assistant sends
   const listed = (state) => options.entities.includes(state.entity_id);
