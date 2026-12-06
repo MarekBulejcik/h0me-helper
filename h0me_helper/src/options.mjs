@@ -1,7 +1,7 @@
 // The settings typed into the app's Configuration tab in Home Assistant (saved as /data/options.json).
 import { readFileSync } from "node:fs";
 
-const OPTIONS_FILE = process.env.OPTIONS_FILE ?? "/data/options.json";
+export const OPTIONS_FILE = process.env.OPTIONS_FILE ?? "/data/options.json";
 const ENTITY_ID = /^[a-z_]+\.[a-z0-9_]+$/;
 const LOCAL = /^ws:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//;
 

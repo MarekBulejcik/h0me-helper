@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.5
+- A changed Devices list applies at once, no restart needed (the helper re-reads its settings when they're saved).
+
 ## 0.9.4
 - The TV can be paused and resumed (`media_player.media_play_pause`). New default devices:
   `sensor.tv_playback` (what the TV plays) and `input_boolean.tv_lights_follow_video` (the TV dimming switch).
