@@ -22,8 +22,8 @@ const SAFE = {
     turn_off: {},
   },
   switch: { turn_on: {}, turn_off: {} },
-  // the TV: on / off and play / pause (no apps, no volume)
-  media_player: { turn_on: {}, turn_off: {}, media_play_pause: {} },
+  // the TV: on / off, play / pause, volume up / down (no apps)
+  media_player: { turn_on: {}, turn_off: {}, media_play_pause: {}, volume_up: {}, volume_down: {} },
   // the room's on / off settings (security mode, auto security, presence, manual override…)
   input_boolean: { turn_on: {}, turn_off: {} },
   // the room's control mode
@@ -35,11 +35,13 @@ const SAFE = {
   humidifier: { turn_on: {}, turn_off: {} },
   scene: { turn_on: {} },
   climate: { turn_on: {}, turn_off: {}, set_temperature: { temperature: num(16, 30) } },
-  // scripts only get a scene name (the room's "Set Scene" script) or a timer length (the AC / humidifier timers)
+  // scripts only get a scene name (the room's "Set Scene" script), a timer length (the AC / humidifier timers) or a TV app
   script: {
     turn_on: {
       scene_name: oneOf("Off", "Normal", "Mood", "Sleep", "Night Path"),
       duration: oneOf("00:30:00", "01:00:00", "02:00:00", "04:00:00"),
+      // the TV app to open (script.my_room_tv_open_app)
+      app: oneOf("com.netflix.ninja", "com.google.android.youtube.tv", "com.crunchyroll.crunchyroid", "com.disney.disneyplus", "com.amazon.amazonvideo.livingroom", "com.spotify.tv.android", "org.videolan.vlc", "com.google.android.youtube.tvmusic", "com.wbd.stream", "com.apple.atve.androidtv.appletv"),
     },
   },
 };

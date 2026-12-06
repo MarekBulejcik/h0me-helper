@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.7
+- The TV's volume can go up and down (`media_player.volume_up` / `volume_down`), like its remote.
+- The TV's apps can be opened (`script.my_room_tv_open_app`, only a fixed list of apps). New default device:
+  `script.my_room_tv_open_app`.
+
 ## 0.9.6
 - A changed Devices list really applies without a restart now (0.9.5 waited for a settings file Home Assistant
   only writes at start). The helper reads its own saved list every 10 s, which needs the lowest Supervisor
