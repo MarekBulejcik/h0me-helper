@@ -33,6 +33,7 @@ options:
     - switch.shelf_lights_outlet
     - switch.donut_light_outlet
     - media_player.my_room_mark_tv
+    - script.my_room_tv_turn_on
     - sensor.tv_playback
     - input_boolean.tv_lights_follow_video
     - input_select.my_room_scene
