@@ -1,6 +1,6 @@
 # Essentials helper, a Home Assistant app (add-on). Home Assistant builds it on the Pi from the Dockerfile.
 name: Essentials helper
-version: "0.9.5"
+version: "0.9.6"
 slug: h0me_helper
 description: Connects Home Assistant to your Essentials apps with one connection out. Nothing comes in.
 url: https://github.com/MarekBulejcik/h0me-helper
@@ -9,10 +9,12 @@ arch:
   - amd64
 startup: application
 boot: auto
-# No ports, no host network, no Supervisor or Home Assistant admin access: it talks to Home
+# No ports, no host network, no Home Assistant admin access, Supervisor only for its own info: it talks to Home
 # Assistant only with the limited user's token you give it below.
 # Its one page ("Essentials keys", where phones are approved) is shown only inside Home Assistant, to admins.
 ingress: true
+# Only to read its own saved Devices list while running (the Supervisor's lowest role: this app's own info).
+hassio_api: true
 ingress_port: 8099
 panel_icon: mdi:key-chain-variant
 panel_title: Essentials keys

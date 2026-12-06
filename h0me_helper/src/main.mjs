@@ -10,8 +10,7 @@ import { HomeAssistant } from "./home-assistant.mjs";
 import { Keys } from "./keys.mjs";
 import { log, warn } from "./log.mjs";
 import { CHARGER, Phone, readReport, WIFI } from "./phone.mjs";
-import { readOptions, OPTIONS_FILE } from "./options.mjs";
-import { watchFile } from "node:fs";
+import { readOptions, savedEntities } from "./options.mjs";
 import { startPanel } from "./panel.mjs";
 
 const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -192,19 +191,18 @@ if (!options) {
 
   ha.start();
 
-  // A changed Devices list (Configuration tab, or saved through Home Assistant's API) applies at once, without a
-  // restart: the list is swapped in place (every check reads it), and Home Assistant is subscribed again, which sends
-  // H0me the whole picture again. The other settings still need a restart.
-  watchFile(OPTIONS_FILE, { interval: 5000 }, () => {
-    const fresh = readOptions().options;
-    if (!fresh) return warn("The new settings aren't valid; keeping the old ones until they're fixed.");
-    const before = options.entities.join(",");
-    if (fresh.entities.join(",") === before) return;
-    options.entities.splice(0, options.entities.length, ...fresh.entities);
+  // A changed Devices list (Configuration tab, or saved through Home Assistant's API) applies within 10 s, without a
+  // restart: asked from the Supervisor (the settings file is only written when the app starts), swapped in place
+  // (every check reads it), and Home Assistant is subscribed again, which sends H0me the whole picture again.
+  // The other settings still need a restart.
+  setInterval(async () => {
+    const fresh = await savedEntities();
+    if (!fresh || fresh.join(",") === options.entities.join(",")) return;
+    options.entities.splice(0, options.entities.length, ...fresh);
     ha.watch = [...new Set([...options.entities, CUT_OFF, WIFI, CHARGER])];
     log(`Devices changed: ${options.entities.join(", ")}`);
     ha.ws?.close();
-  });
+  }, 10_000);
   // H0me only once Home Assistant has said whether it's cut off (or after 20 s without Home Assistant)
   setTimeout(() => started || follow(), 20_000);
   const panel = startPanel({ keys, status: () => ({ cutOff: cutOff(), connected: h0me.connected, piCode: box.code }) });
