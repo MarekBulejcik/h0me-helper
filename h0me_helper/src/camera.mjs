@@ -37,6 +37,28 @@ export class Camera {
     if (!this.running) void this.loop();
   }
 
+  /**
+   * One picture on its own (the House phone app's camera pop-up): fetched once and sent, nothing streams.
+   * Resolves true when sent, false when the camera gave none (privacy on, unplugged, busy).
+   */
+  async once(entityId) {
+    if (typeof entityId !== "string" || !entityId.startsWith("camera.") || !this.options.entities.includes(entityId)) return false;
+    try {
+      const res = await fetch(`${this.base}/api/camera_proxy/${entityId}`, {
+        headers: { Authorization: `Bearer ${this.options.haToken}` },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!res.ok) throw new Error(`Home Assistant answered ${res.status}`);
+      const frame = await res.arrayBuffer();
+      if (frame.byteLength > MAX_BYTES) throw new Error("picture too big");
+      log("Camera: one picture for the House app");
+      return this.sendFrame(frame) !== false;
+    } catch (err) {
+      warn(`Camera picture not available: ${err.message}`);
+      return false;
+    }
+  }
+
   /** Nobody is watching any more (or the connection to H0me ended). */
   stop() {
     this.until = 0;

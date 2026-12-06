@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2
+- **One camera picture** for the House phone app's camera pop-up: fetched once and sent, nothing streams.
+  With a phone approved, only when that phone signs it right after a fingerprint.
+
 ## 0.9.1
 - **The TV** can be switched on and off (only that: no apps, no volume). Add
   `media_player.my_room_mark_tv` to **Devices** in the Configuration tab.

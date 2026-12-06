@@ -1,6 +1,6 @@
 {
   "name": "h0me-helper",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "private": true,
   "type": "module",
   "description": "Connects Home Assistant to H0me with one connection out. No dependencies on purpose.",

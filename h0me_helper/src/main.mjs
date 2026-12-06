@@ -128,8 +128,27 @@ if (!options) {
     onCall,
     onReport,
     onKey: (msg) => keys.offer(msg),
-    onCamera: (msg) => {
+    onCamera: async (msg) => {
       if (msg.on !== true) return camera.stop();
+      // one picture for the phone's camera pop-up: answered like an action when it can't be sent
+      if (msg.once === true) {
+        const fail = (reason, why = reason) => {
+          warn(`Refused a camera picture: ${why}`);
+          h0me.send({ type: "result", id: msg.id, ok: false, reason });
+        };
+        if (cutOff()) return fail("cut_off", "H0me is cut off");
+        let entityId = msg.entity_id;
+        if (keys.enforced) {
+          const signed = keys.check(msg.signed);
+          if (!msg.signed) return fail("not_signed", "not signed by an approved phone");
+          if (signed.refused) return fail(signed.refused);
+          if (signed.kind !== "guard") return fail("fingerprint_required", "not signed right after a fingerprint");
+          if (signed.call.action !== "view") return fail("not_allowed", "not a camera view");
+          entityId = signed.call.entity_id;
+        }
+        if (!(await camera.once(entityId))) fail("camera_unavailable", "no picture from the camera");
+        return;
+      }
       if (cutOff()) return;
       // once a phone is approved, the picture too only for that phone's guard key ("view" the listed camera)
       if (keys.enforced) {
