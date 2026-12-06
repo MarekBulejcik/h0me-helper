@@ -57,6 +57,8 @@ export class H0me {
       }
       if (msg?.type === "call" && typeof msg.id === "string") this.handlers.onCall(msg);
       else if (msg?.type === "camera") this.handlers.onCamera(msg);
+      // a phone's locked report (where it is): opened and checked only here (box.mjs, phone.mjs)
+      else if (msg?.type === "report" && typeof msg.id === "string") this.handlers.onReport(msg);
       // a phone asking to be approved: it only waits here until the owner approves it on the Pi (keys.mjs)
       else if (msg?.type === "key") this.handlers.onKey(msg);
     };

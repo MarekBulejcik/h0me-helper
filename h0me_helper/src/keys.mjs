@@ -55,7 +55,7 @@ export class Keys {
     } catch {
       // no file yet: no phone approved
     }
-    /** key id → { key, kind: "cmd" | "guard", name } */
+    /** key id → { key, kind: "cmd" | "guard" | "report", name, code } (a report key signs only location reports) */
     this.byId = new Map();
     this.index();
     /** random part → when it may be forgotten */
@@ -65,9 +65,9 @@ export class Keys {
   index() {
     this.byId.clear();
     for (const phone of this.data.approved) {
-      for (const kind of ["cmd", "guard"]) {
+      for (const kind of ["cmd", "guard", "report"]) {
         const k = readKey(phone[kind]);
-        if (k) this.byId.set(keyId(k.der), { key: k.key, kind, name: phone.name });
+        if (k) this.byId.set(keyId(k.der), { key: k.key, kind, name: phone.name, code: phone.code });
       }
     }
   }
@@ -123,6 +123,20 @@ export class Keys {
     this.save();
   }
 
+  /**
+   * An approved phone's report key (it works while the phone is locked, so it may only sign location reports). Only
+   * accepted in a message signed by that phone's everyday key (main.mjs checks), so H0me can't add one.
+   */
+  addReportKey(code, b64) {
+    const phone = this.data.approved.find((p) => p.code === code);
+    if (!phone || !readKey(b64)) return false;
+    if (phone.report !== b64) {
+      phone.report = b64;
+      this.save();
+    }
+    return true;
+  }
+
   /** What H0me may know (so the phone can show "approved"): codes and names, nothing secret. */
   summary() {
     return {
@@ -159,6 +173,6 @@ export class Keys {
     if (this.seen.size > 5000) return { refused: "too_many" };
     this.seen.set(line.n, t + 2 * CLOCK_SLACK);
     const data = line.d && typeof line.d === "object" && !Array.isArray(line.d) ? line.d : {};
-    return { kind: signer.kind, phone: signer.name, call: { entity_id: line.e, action: line.a, data } };
+    return { kind: signer.kind, phone: signer.name, code: signer.code, call: { entity_id: line.e, action: line.a, data } };
   }
 }

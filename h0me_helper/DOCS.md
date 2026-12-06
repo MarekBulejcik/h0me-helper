@@ -24,6 +24,20 @@ From then on only that phone's signed orders are done. Remove a phone there if i
 Settings → Devices & services → Helpers → Create helper → Toggle, named **H0me cut off**
 (`input_boolean.h0me_cut_off`). On = H0me is cut off: the helper disconnects and ignores it.
 
+## Home / away (the House app's Location)
+
+The House app can tell Home Assistant where the phone is, instead of the Home Assistant phone app.
+In the House app: Settings → Location, follow the steps, and tap **Matches** only when the **Pi code**
+there is the same as on the H0me keys page. The helper then keeps these up to date:
+
+- `device_tracker.h0me_phone`: `home`, `not_home` or the name of a place made in the app;
+- `input_text.h0me_phone_wifi`: the Wi-Fi's name, or `<not connected>`;
+- `input_text.h0me_phone_charger`: `none`, `ac`, `usb` or `wireless`.
+
+Add the two text helpers to configuration.yaml (`input_text:` → `h0me_phone_wifi` with `max: 64`,
+`h0me_phone_charger` with `max: 16`). The reports are locked with a key made on the Pi
+(`/data/box.json`): H0me only carries them and can't read them. Places stay on the phone.
+
 ## Settings (Configuration tab)
 | Setting | What to put in |
 |---|---|

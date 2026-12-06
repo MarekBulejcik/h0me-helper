@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+- **Home / away from the House app**, in place of the Home Assistant phone app. The House app sends
+  where the phone is (Home, Away, or a place you made in the app), its Wi-Fi and its charger. Each
+  report is locked with this helper's own key, so H0me carries it but can't read it, and signed by
+  an approved phone. The helper writes `device_tracker.h0me_phone`, `input_text.h0me_phone_wifi`
+  and `input_text.h0me_phone_charger` (add the two text helpers in configuration.yaml).
+- The **H0me keys** page shows the **Pi code**: the House app shows the same code before it trusts
+  this helper's key.
+- A phone adds a separate report key (it works while the phone is locked, and can only sign reports).
+
 ## 0.8.0
 - **Phone-signed orders.** The House app signs every order with a key kept on the phone. Approve the
   phone once on the new **H0me keys** page (Home Assistant sidebar; admins only): the code there must

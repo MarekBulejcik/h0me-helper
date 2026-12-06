@@ -134,7 +134,9 @@ export class HomeAssistant {
         resolve(ok);
       };
       this.waiting.set(id, finish);
-      ws.send(JSON.stringify({ id, type: "call_service", domain, service, target: { entity_id: entityId }, service_data: data }));
+      // no entity for services that make their own (device_tracker.see)
+      const target = entityId ? { target: { entity_id: entityId } } : {};
+      ws.send(JSON.stringify({ id, type: "call_service", domain, service, ...target, service_data: data }));
     });
   }
 

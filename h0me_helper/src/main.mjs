@@ -3,11 +3,13 @@
 // Home Assistant → (local) → this helper → (one connection out, encrypted) → H0me.
 import { readFileSync } from "node:fs";
 import { checkCall, CUT_OFF, GUARDED } from "./actions.mjs";
+import { Box } from "./box.mjs";
 import { Camera } from "./camera.mjs";
 import { H0me } from "./h0me.mjs";
 import { HomeAssistant } from "./home-assistant.mjs";
 import { Keys } from "./keys.mjs";
 import { log, warn } from "./log.mjs";
+import { CHARGER, Phone, readReport, WIFI } from "./phone.mjs";
 import { readOptions } from "./options.mjs";
 import { startPanel } from "./panel.mjs";
 
@@ -58,6 +60,8 @@ if (!options) {
       if (!msg.signed) return refuse("not_signed", "not signed by an approved phone");
       const signed = keys.check(msg.signed);
       if (signed.refused) return refuse(signed.refused, `signature: ${signed.refused}`);
+      // a report key only ever signs where the phone is, never an order
+      if (signed.kind === "report") return refuse("not_allowed", "a report key can't give orders");
       call = signed.call;
       signer = signed;
       if ((GUARDED.has(call.entity_id) || call.entity_id === CUT_OFF) && signed.kind !== "guard") {
@@ -79,6 +83,38 @@ if (!options) {
     answer(ok);
   };
 
+  // the phone's locked reports (where it is, its Wi-Fi, its charger): opened only here, written to Home Assistant
+  const box = new Box();
+  let phone = null;
+  let recentReports = [];
+  const onReport = async (msg) => {
+    const answer = (ok, reason) => h0me.send({ type: "result", id: msg.id, ok, ...(reason ? { reason } : {}) });
+    const refuse = (reason, why = reason) => {
+      warn(`Refused a phone report: ${why}`);
+      answer(false, reason);
+    };
+    if (cutOff()) return refuse("cut_off", "H0me is cut off");
+    const t = Date.now();
+    recentReports = recentReports.filter((at) => t - at < 60_000);
+    if (recentReports.length >= 20) return refuse("too_many", "too many in a minute");
+    recentReports.push(t);
+    // only from a phone approved here
+    if (!keys.enforced) return refuse("not_signed", "no phone is approved yet");
+    const signed = keys.check(msg.signed);
+    if (signed.refused) return refuse(signed.refused, `signature: ${signed.refused}`);
+    // the phone adds its report key, signed by its everyday key (only while unlocked, in House settings)
+    if (signed.call.entity_id === "phone.report_key" && signed.call.action === "add") {
+      if (signed.kind !== "cmd") return refuse("not_allowed", "a report key must come signed by the phone's everyday key");
+      const added = keys.addReportKey(signed.code, signed.call.data.key);
+      if (added) log(`Report key added for ${signed.phone}`);
+      return added ? answer(true) : refuse("not_allowed", "not a valid key");
+    }
+    if (signed.call.entity_id !== "phone.report" || signed.call.action !== "report") return refuse("not_allowed", "not a report");
+    const report = readReport(box.open(signed.call.data));
+    if (!report) return refuse("bad_report", "couldn't open it (locked for another Pi code?)");
+    answer(await phone.write(report, signed.phone));
+  };
+
   // the camera's picture, only while someone watches in House (camera.mjs)
   const camera = new Camera(options, (frame) => h0me.sendBinary(frame));
 
@@ -87,8 +123,10 @@ if (!options) {
     onConnected: () => {
       h0me.send({ type: "snapshot", states: ha.snapshot().filter(listed).map(clean) });
       h0me.send({ type: "keys", ...keys.summary() });
+      h0me.send({ type: "box", key: box.publicKey });
     },
     onCall,
+    onReport,
     onKey: (msg) => keys.offer(msg),
     onCamera: (msg) => {
       if (msg.on !== true) return camera.stop();
@@ -128,13 +166,14 @@ if (!options) {
         if (listed(state)) h0me.send({ type: "state", state: clean(state) });
       },
     },
-    [CUT_OFF],
+    [CUT_OFF, WIFI, CHARGER],
   );
+  phone = new Phone(ha);
 
   ha.start();
   // H0me only once Home Assistant has said whether it's cut off (or after 20 s without Home Assistant)
   setTimeout(() => started || follow(), 20_000);
-  const panel = startPanel({ keys, status: () => ({ cutOff: cutOff(), connected: h0me.connected }) });
+  const panel = startPanel({ keys, status: () => ({ cutOff: cutOff(), connected: h0me.connected, piCode: box.code }) });
 
   const stop = () => {
     log("Stopping");

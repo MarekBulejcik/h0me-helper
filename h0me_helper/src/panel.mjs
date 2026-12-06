@@ -11,7 +11,7 @@ const INGRESS = "172.30.32.2";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const when = (ms) => new Date(ms).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
-function page({ keys, cutOff, connected }) {
+function page({ keys, cutOff, connected, piCode }) {
   const waiting = keys.waiting();
   const approved = keys.data.approved;
   const row = (p, buttons) => `
@@ -36,6 +36,9 @@ button.go{background:#e4e4e7;color:#111113}button.bad{background:#3f1d1d;color:#
 <span class="state ${cutOff ? "off" : connected ? "on" : ""}">${
     cutOff ? "H0me cut off (switch it back in Home Assistant: H0me cut off)" : connected ? "Connected to H0me" : "Not connected to H0me"
   }</span>
+<h2>Pi code</h2>
+<p>The House app shows this code under Location before it sends where your phone is. If the two match, only this Pi can read it.</p>
+<span class="state"><b class="code">${esc(piCode)}</b></span>
 <h2>Waiting for approval</h2>
 ${waiting.length ? `<ul>${waiting.map((w) => row(w, button("approve", w.code, "Approve", "go") + button("decline", w.code, "Decline"))).join("")}</ul>` : `<p class="empty">No phone is waiting. In the House app: Settings → This phone's key.</p>`}
 <h2>Approved phones</h2>
@@ -44,7 +47,7 @@ ${approved.length ? `<p style="margin-top:16px">Only signed orders from these ph
 </body></html>`;
 }
 
-/** @param {{ keys: import("./keys.mjs").Keys, status: () => { cutOff: boolean, connected: boolean } }} deps */
+/** @param {{ keys: import("./keys.mjs").Keys, status: () => { cutOff: boolean, connected: boolean, piCode: string } }} deps */
 export function startPanel({ keys, status }) {
   const server = createServer((req, res) => {
     const from = req.socket.remoteAddress ?? "";
