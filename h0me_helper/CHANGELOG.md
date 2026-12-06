@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.11
+- Approving a phone that is already approved under an older code (a new fingerprint key) replaces the old entry
+  and keeps its location report key.
+
 ## 0.9.10
 - Fix: the phone's home / away (`input_text.h0me_phone_zone`) and battery are written again. They were never
   watched, so every report said "isn't in Home Assistant; skipped" and security never armed from the House app.

@@ -108,7 +108,11 @@ export class Keys {
     const phone = this.waiting().find((w) => w.code === code);
     if (!phone) return false;
     this.data.waiting = this.data.waiting.filter((w) => w.code !== code);
-    this.data.approved.push({ ...phone, at: Date.now() });
+    // the same phone again with a new fingerprint key (House 0.9.15 changed it): replaces its old entry and keeps
+    // its location report key, so reports go on without setting Location up again
+    const before = this.data.approved.find((p) => p.cmd === phone.cmd);
+    this.data.approved = this.data.approved.filter((p) => p.cmd !== phone.cmd);
+    this.data.approved.push({ ...phone, ...(before?.report ? { report: before.report } : {}), at: Date.now() });
     this.save();
     return true;
   }
