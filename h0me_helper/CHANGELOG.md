@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+- **The TV** can be switched on and off (only that: no apps, no volume). Add
+  `media_player.my_room_mark_tv` to **Devices** in the Configuration tab.
+
 ## 0.9.0
 - **Home / away from the House app**, in place of the Home Assistant phone app. The House app sends
   where the phone is (Home, Away, or a place you made in the app), its Wi-Fi and its charger. Each

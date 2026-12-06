@@ -1,6 +1,6 @@
 # H0me helper, a Home Assistant app (add-on). Home Assistant builds it on the Pi from the Dockerfile.
 name: H0me helper
-version: "0.9.0"
+version: "0.9.1"
 slug: h0me_helper
 description: Connects Home Assistant to H0me with one connection out. Nothing comes in.
 url: https://github.com/MarekBulejcik/h0me-helper
@@ -32,6 +32,7 @@ options:
     - light.cabinet_light
     - switch.shelf_lights_outlet
     - switch.donut_light_outlet
+    - media_player.my_room_mark_tv
     - input_select.my_room_scene
     - script.my_room_set_scene
     - climate.marek_air_conditioner
