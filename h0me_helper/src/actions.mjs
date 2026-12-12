@@ -35,11 +35,13 @@ const SAFE = {
   humidifier: { turn_on: {}, turn_off: {} },
   scene: { turn_on: {} },
   climate: { turn_on: {}, turn_off: {}, set_temperature: { temperature: num(16, 30) } },
-  // scripts only get a scene name (the room's "Set Scene" script), a timer length (the AC / humidifier timers) or a TV app
+  // scripts only get a scene name (the room's "Set Scene" script), a timer length (the AC / humidifier timers), a TV app or the PC's shut-down minutes
   script: {
     turn_on: {
       scene_name: oneOf("Off", "Normal", "Mood", "Sleep", "Night Path"),
       duration: oneOf("00:30:00", "01:00:00", "02:00:00", "04:00:00"),
+      // minutes until the PC shuts down (script.my_room_pc_shut_down_in)
+      minutes: int(1, 480),
       // the TV app to open (script.my_room_tv_open_app)
       app: oneOf("com.netflix.ninja", "com.google.android.youtube.tv", "com.crunchyroll.crunchyroid", "com.disney.disneyplus", "com.amazon.amazonvideo.livingroom", "com.spotify.tv.android", "org.videolan.vlc", "com.google.android.youtube.tvmusic", "com.wbd.stream", "com.apple.atve.androidtv.appletv", "com.cleanhome.tv"),
     },

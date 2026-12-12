@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.12
+
+- The PC can be shut down after a number of minutes (script.my_room_pc_shut_down_in takes `minutes`, 1-480).
+
 ## 0.9.11
 - Approving a phone that is already approved under an older code (a new fingerprint key) replaces the old entry
   and keeps its location report key.
